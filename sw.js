@@ -5,7 +5,8 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{
+  const own=new URL(e.request.url).origin===location.origin;
+  e.respondWith((own?fetch(e.request.url,{cache:'no-cache'}):fetch(e.request)).then(r=>{
     const copy=r.clone();
     if(r.ok||r.type==='opaque')e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,copy)));
     return r;
